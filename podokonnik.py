@@ -6,7 +6,7 @@ from PySide6.QtGui import QPixmap, QMovie, QColor, QIcon, QPainter
 from PySide6.QtMultimedia import QMediaPlayer
 from PySide6.QtMultimediaWidgets import QGraphicsVideoItem
 from PySide6.QtWidgets import *
-import extras
+import extras, walls
 
 u = ctypes.windll.user32
 u.SetWindowPos.argtypes = [W.HWND, W.HWND] + [ctypes.c_int] * 4 + [W.UINT]
@@ -15,7 +15,7 @@ u.GetWindowRect.argtypes = [W.HWND, ctypes.POINTER(W.RECT)]
 
 CFG = os.path.join(os.environ["APPDATA"], "podokonnik.json")
 VIDEO = (".mp4", ".mov", ".avi", ".mkv", ".webm", ".wmv")
-cfg = {"pins": [], "widgets": [], "bounce": False, "height": 14, "ms": 450}
+cfg = {"pins": [], "widgets": [], "bounce": True, "zoom": True, "height": 20, "ms": 450}
 try:
     with open(CFG, encoding="utf-8") as f:
         cfg.update(json.load(f))
@@ -131,7 +131,7 @@ class Bounce:
 
     def place(self, dy):
         h, r = self.home
-        u.SetWindowPos(h, None, r.left, r.top - dy, 0, 0, 0x15)
+        u.SetWindowPos(h, None, r.left, r.top - dy, 0, 0, 0x4015)
 
     def restore(self):
         if self.t0:
@@ -214,7 +214,7 @@ class Main(QWidget):
     def __init__(self):
         super().__init__()
         self.setWindowTitle("Подоконник")
-        self.resize(480, 440)
+        self.resize(560, 620)
         tabs = QTabWidget()
         QVBoxLayout(self).addWidget(tabs)
 
@@ -262,6 +262,7 @@ class Main(QWidget):
         d.addStretch()
 
         extras.tabs(tabs, cfg, save)
+        walls.tab(tabs, cfg, save)
 
         start = QCheckBox("Запускать вместе с Windows")
         start.setChecked(has_autostart())
